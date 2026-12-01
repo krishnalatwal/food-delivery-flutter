@@ -522,109 +522,109 @@ Restaurant? restaurantById(String id) {
 
 /// Short mock reviews, 2-3 per restaurant.
 final List<Review> mockReviews = [
-  Review(
+  const Review(
     restaurantId: 'r1',
     reviewer: 'Ananya',
     rating: 5,
     text: 'Best pizza in Koramangala, crust is always fresh.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r1',
     reviewer: 'Rohit',
     rating: 4,
     text: 'Margherita is solid, delivery was quick.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r2',
     reviewer: 'Sneha',
     rating: 4,
     text: 'Smash burger is juicy, fries could be crispier.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r2',
     reviewer: 'Arjun',
     rating: 5,
     text: 'Paneer crunch burger is my regular order now.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r3',
     reviewer: 'Kavya',
     rating: 5,
     text: 'Proper Hyderabadi biryani, generous portions.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r3',
     reviewer: 'Imran',
     rating: 4,
     text: 'Good spice level, raita was fresh.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r3',
     reviewer: 'Meera',
     rating: 5,
     text: 'Ordered for the family, everyone loved it.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r4',
     reviewer: 'Nikhil',
     rating: 4,
     text: 'Buddha bowl is filling without feeling heavy.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r4',
     reviewer: 'Priya',
     rating: 5,
     text: 'Finally a healthy place that actually tastes good.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r5',
     reviewer: 'Vikram',
     rating: 4,
     text: 'Hakka noodles are spot on, good quantity.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r5',
     reviewer: 'Divya',
     rating: 4,
     text: 'Chilli chicken has a nice kick to it.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r6',
     reviewer: 'Lakshmi',
     rating: 5,
     text: 'Dosa is crisp like it should be, sambar is hot.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r6',
     reviewer: 'Karthik',
     rating: 4,
     text: 'Quick delivery and the chutney is fresh.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r7',
     reviewer: 'Aisha',
     rating: 5,
     text: 'The sundae is dangerously good.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r7',
     reviewer: 'Tanvi',
     rating: 5,
     text: 'Cheesecake is the best dessert I have had delivered.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r7',
     reviewer: 'Rahul',
     rating: 4,
     text: 'Brownie arrived warm, will order again.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r8',
     reviewer: 'Simran',
     rating: 5,
     text: 'Butter chicken tastes just like the restaurant.',
   ),
-  Review(
+  const Review(
     restaurantId: 'r8',
     reviewer: 'Aman',
     rating: 4,

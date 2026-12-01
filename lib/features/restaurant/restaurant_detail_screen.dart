@@ -41,7 +41,7 @@ class _RestaurantDetailScreenState
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final restaurant = widget.restaurant;
     final menuAsync = ref.watch(_menuProvider(restaurant.id));
     final cart = ref.watch(cartProvider);

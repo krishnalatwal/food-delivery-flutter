@@ -19,17 +19,26 @@ data only** — no API keys, no Firebase, no Google Maps key needed to run it.
 - **Home** — greeting + delivery address, search shortcut, category chips
   (Pizza / Burger / Biryani / …), top-rated restaurant list with offers
 - **Restaurant Detail** — hero photo, rating / time / delivery fee,
-  menu with veg/non-veg markers, bestsellers, Add / + / − stepper
-- **Search** — live search over restaurants by name or cuisine
-- **Cart** — quantity steppers, bill breakdown, free-delivery progress
-  (free above ₹499, otherwise ₹29)
-- **Checkout (mock)** — address picker, UPI / Card / Cash on Delivery,
-  no real payment is taken
+  menu grouped by category (Recommended / Mains / Sides / Breads /
+  Desserts / Beverages) with veg-only filter, veg/non-veg markers,
+  bestsellers, Add / + / − stepper, favourite (heart) toggle, restaurant
+  info card (address, opening hours, cost for two), and customer reviews.
+  An empty menu renders an explicit empty state, never a blank screen.
+- **Search** — live search over restaurants by name or cuisine, plus a
+  Dishes section: search dishes, add them to the cart, or tap one to open
+  its restaurant
+- **Cart** — quantity steppers, bill breakdown with 5% GST, free-delivery
+  progress (free above ₹499, otherwise ₹29), clear-cart button
+- **Checkout (mock)** — address picker (3 saved addresses), UPI / Card /
+  Cash on Delivery, promo codes (`CRAVE50` = 50% off up to ₹120,
+  `WELCOME20` = 20% off up to ₹100), full bill (item total, GST,
+  delivery, discount, to pay); no real payment is taken
 - **Live Order Tracking (mock)** — 4 progress steps (Confirmed →
   Preparing → Out for delivery → Delivered), stylised map placeholder
   with a route line and rider pin, delivery-partner card
-- **Profile** — working System / Light / Dark theme switcher, recent
-  (mock) order, settings list
+- **Profile** — working System / Light / Dark theme switcher, order
+  history (all mock orders, newest first), favourites list, and settings
+  rows that open info screens
 
 ## Design
 
@@ -52,7 +61,8 @@ Warm & appetising, Swiggy/Zomato-inspired but cleaner:
 | Language / UI | Dart, Flutter (Material 3) |
 | State management | Riverpod 2 (`StateNotifierProvider`, `FutureProvider`) |
 | Architecture | Clean-ish: `core/` (theme, widgets, utils) · `data/` (models, mock data, repository) · `features/` (one folder per screen) |
-| Data | Mock data in `lib/data/mock_data.dart` (8 restaurants, 15 dishes) |
+| Data | Mock data in `lib/data/mock_data.dart` (8 restaurants, 34 dishes, reviews) |
+| Money | `intl` for ₹ formatting (`lib/core/utils/formatters.dart`); promo + GST helpers in `lib/core/utils/promo.dart` |
 | Images | Public Unsplash URLs in mock data, with `errorBuilder` fallbacks so the app still looks fine offline |
 | Money | `intl` for ₹ formatting (`lib/core/utils/formatters.dart`) |
 
@@ -71,21 +81,26 @@ lib/
 │       ├── app_widgets.dart   # PrimaryButton, SectionHeader, AppChip
 │       └── cards.dart         # RestaurantCard, FoodItemCard
 ├── data/
-│   ├── models/models.dart     # Restaurant, MenuItem, CartItem, Order
-│   ├── mock_data.dart         # 8 restaurants + 15 menu items
+│   ├── models/models.dart     # Restaurant, MenuItem, CartItem, Order, Review
+│   ├── mock_data.dart         # 8 restaurants + 34 menu items + reviews
 │   └── repositories.dart      # RestaurantRepository (abstract) + mock impl
 └── features/
     ├── home/home_screen.dart
-    ├── restaurant/restaurant_detail_screen.dart
+    ├── restaurant/
+    │   ├── restaurant_detail_screen.dart
+    │   └── favourites_provider.dart
     ├── search/search_screen.dart
     ├── cart/
-    │   ├── cart_provider.dart # CartNotifier + lastOrderProvider
+    │   ├── cart_provider.dart # CartNotifier + lastOrderProvider + order history
     │   └── cart_screen.dart
     ├── checkout/checkout_screen.dart
     ├── tracking/tracking_screen.dart
-    └── profile/profile_screen.dart
+    └── profile/
+        ├── profile_screen.dart
+        └── info_screen.dart
 test/
-└── cart_test.dart              # CartNotifier unit tests
+├── cart_test.dart              # CartNotifier unit tests
+└── menu_test.dart              # Menu data + promo-code / GST tests
 ```
 
 The UI depends on `RestaurantRepository`, not on the mock — swap
@@ -100,8 +115,8 @@ or a physical device.
 ```bash
 cd food-delivery-flutter
 flutter pub get
-flutter analyze        # optional, but recommended
-flutter test           # runs test/cart_test.dart
+flutter analyze        # optional, but recommended — currently: no issues found
+flutter test           # runs test/cart_test.dart + test/menu_test.dart (12 tests)
 flutter run            # pick your emulator / device
 ```
 
