@@ -1,0 +1,30 @@
+name: food_delivery_flutter
+description: "A warm, clean Food Delivery starter app — Flutter + Riverpod + Clean Architecture. Mock data only, no API keys required."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.4.0
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  # Riverpod's StateNotifier lives here in v2
+  state_notifier: ^1.0.0
+  # Small, well-known helpers only — no backend / keys needed
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  # Placeholder food photos are loaded from Unsplash URLs in mock data,
+  # so no local assets are required for the starter.
+  # Add assets here later, e.g.:
+  # assets:
+  #   - assets/images/

@@ -1,0 +1,138 @@
+# Crave — Food Delivery (Flutter Starter)
+
+A warm, clean food-delivery starter app for Krishna's GitHub portfolio.
+Project 1 of 3 (2 Flutter + 1 Android native).
+
+Built with **Flutter + Riverpod + Clean Architecture**, using **mock/local
+data only** — no API keys, no Firebase, no Google Maps key needed to run it.
+
+> Screenshots: add yours here after your first run
+> (e.g. `docs/screenshots/home.png`, `docs/screenshots/cart.png`,
+> `docs/screenshots/tracking.png`).
+>
+> ![Home](docs/screenshots/home.png)
+> ![Restaurant detail](docs/screenshots/restaurant-detail.png)
+> ![Live tracking](docs/screenshots/tracking.png)
+
+## Features
+
+- **Home** — greeting + delivery address, search shortcut, category chips
+  (Pizza / Burger / Biryani / …), top-rated restaurant list with offers
+- **Restaurant Detail** — hero photo, rating / time / delivery fee,
+  menu with veg/non-veg markers, bestsellers, Add / + / − stepper
+- **Search** — live search over restaurants by name or cuisine
+- **Cart** — quantity steppers, bill breakdown, free-delivery progress
+  (free above ₹499, otherwise ₹29)
+- **Checkout (mock)** — address picker, UPI / Card / Cash on Delivery,
+  no real payment is taken
+- **Live Order Tracking (mock)** — 4 progress steps (Confirmed →
+  Preparing → Out for delivery → Delivered), stylised map placeholder
+  with a route line and rider pin, delivery-partner card
+- **Profile** — working System / Light / Dark theme switcher, recent
+  (mock) order, settings list
+
+## Design
+
+Warm & appetising, Swiggy/Zomato-inspired but cleaner:
+
+- **Primary:** `#E85D2A` warm orange-red · **Secondary:** `#FFB020` amber
+  (ratings / highlights) · **Success:** `#1E9E6A`
+- **Material 3**, light + dark themes, rounded cards (20 px radius),
+  large food photos, generous spacing
+- Design tokens live in one place: `lib/core/theme/app_colors.dart`
+  and `lib/core/theme/app_theme.dart` — change the palette there and
+  the whole app follows. Reusable components:
+  `lib/core/widgets/app_widgets.dart` (buttons, chips, section headers)
+  and `lib/core/widgets/cards.dart` (restaurant + food-item cards).
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Language / UI | Dart, Flutter (Material 3) |
+| State management | Riverpod 2 (`StateNotifierProvider`, `FutureProvider`) |
+| Architecture | Clean-ish: `core/` (theme, widgets, utils) · `data/` (models, mock data, repository) · `features/` (one folder per screen) |
+| Data | Mock data in `lib/data/mock_data.dart` (8 restaurants, 15 dishes) |
+| Images | Public Unsplash URLs in mock data, with `errorBuilder` fallbacks so the app still looks fine offline |
+| Money | `intl` for ₹ formatting (`lib/core/utils/formatters.dart`) |
+
+## Folder structure
+
+```
+lib/
+├── main.dart                  # ProviderScope entry point
+├── app.dart                   # MaterialApp + bottom-nav shell
+├── core/
+│   ├── theme/
+│   │   ├── app_colors.dart    # Palette + spacing tokens
+│   │   └── app_theme.dart     # Light/dark ThemeData, ThemeModeNotifier
+│   ├── utils/formatters.dart  # ₹ / minutes formatting
+│   └── widgets/
+│       ├── app_widgets.dart   # PrimaryButton, SectionHeader, AppChip
+│       └── cards.dart         # RestaurantCard, FoodItemCard
+├── data/
+│   ├── models/models.dart     # Restaurant, MenuItem, CartItem, Order
+│   ├── mock_data.dart         # 8 restaurants + 15 menu items
+│   └── repositories.dart      # RestaurantRepository (abstract) + mock impl
+└── features/
+    ├── home/home_screen.dart
+    ├── restaurant/restaurant_detail_screen.dart
+    ├── search/search_screen.dart
+    ├── cart/
+    │   ├── cart_provider.dart # CartNotifier + lastOrderProvider
+    │   └── cart_screen.dart
+    ├── checkout/checkout_screen.dart
+    ├── tracking/tracking_screen.dart
+    └── profile/profile_screen.dart
+test/
+└── cart_test.dart              # CartNotifier unit tests
+```
+
+The UI depends on `RestaurantRepository`, not on the mock — swap
+`MockRestaurantRepository` for a real API/Firebase implementation in
+`lib/data/repositories.dart` without touching any screen.
+
+## How to run
+
+Prerequisites: Flutter SDK 3.22+ (`flutter --version`), an emulator
+or a physical device.
+
+```bash
+cd food-delivery-flutter
+flutter pub get
+flutter analyze        # optional, but recommended
+flutter test           # runs test/cart_test.dart
+flutter run            # pick your emulator / device
+```
+
+Try this flow: Home → tap a restaurant → Add 2–3 dishes → View Cart →
+Proceed to Checkout → Place Order → watch the Tracking screen.
+
+## What still needs a real backend / API keys
+
+Nothing is needed to run the starter. These are the next steps:
+
+1. **Real backend** — replace `MockRestaurantRepository` with a REST /
+   Firebase implementation; models are already plain Dart and testable.
+2. **Google Maps** — Tracking currently uses a stylised placeholder.
+   Add `google_maps_flutter` + a Maps API key (Android `AndroidManifest.xml`
+   / iOS `AppDelegate`) and replace the placeholder container in
+   `lib/features/tracking/tracking_screen.dart`.
+3. **Real payments** — Checkout is mock only. Add Razorpay / Stripe
+   (test keys first) in `lib/features/checkout/checkout_screen.dart`.
+4. **Auth** — add Firebase Auth / Supabase Auth; Profile is currently
+   a static mock user.
+5. **Images** — move from Unsplash URLs to your own CDN or
+   `assets/images/` (see the commented `assets:` section in `pubspec.yaml`).
+6. **Persistence** — cart currently lives in memory; add Hive / Drift /
+   `shared_preferences` if you want it to survive restarts.
+
+## Notes for reviewers
+
+- This is a starter, not a production app: no real orders, payments,
+  or accounts are created.
+- Built for an intermediate/advanced developer — the interesting parts
+  are the repository abstraction, the cart state machine, and the
+  theme/design-token system, not just the screens.
+```
+
