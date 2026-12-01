@@ -102,24 +102,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 20),
           const Text('Promo code', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _promoController,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    hintText: 'CRAVE50 or WELCOME20',
-                    errorText: _promoError,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton.tonal(
-                onPressed: () => _applyPromo(subtotal),
-                child: const Text('Apply'),
-              ),
-            ],
+          // Promo code, stacked (not a Row): a Row with a button inside
+          // a ListView sliver can be laid out with an unbounded width
+          // during route transitions, which makes the button's
+          // constraints infinite and throws a rendering assertion
+          // ('BoxConstraints forces an infinite width', cascading into
+          // '!semantics.parentDataDirty'). A Column is immune to that.
+          TextField(
+            controller: _promoController,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(
+              hintText: 'CRAVE50 or WELCOME20',
+              errorText: _promoError,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonal(
+              onPressed: () => _applyPromo(subtotal),
+              child: const Text('Apply'),
+            ),
           ),
           if (_discount > 0)
             Padding(

@@ -214,65 +214,83 @@ class FoodItemCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    item.imageUrl,
-                    width: 96,
-                    height: 84,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
+            // Fixed width: the ADD button must never be laid out with
+            // an infinite width (that triggered a rendering assertion
+            // when this card sat inside a sliver group).
+            SizedBox(
+              width: 104,
+              child: Column(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      item.imageUrl,
                       width: 96,
                       height: 84,
-                      color: AppColors.primarySoft,
-                      child: const Icon(Icons.fastfood),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 96,
+                        height: 84,
+                        color: AppColors.primarySoft,
+                        child: const Icon(Icons.fastfood),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                quantity == 0
-                    ? OutlinedButton(
-                        onPressed: onAdd,
-                        child: const Text('ADD'),
-                      )
-                    : Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.primary),
-                          borderRadius: BorderRadius.circular(8),
+                  const SizedBox(height: 8),
+                  quantity == 0
+                      ? OutlinedButton(
+                          onPressed: onAdd,
+                          child: const Text('ADD'),
+                        )
+                      : Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: AppColors.primary),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.remove, size: 18),
+                                onPressed: onRemove,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 28,
+                                  minHeight: 28,
+                                ),
+                                style: IconButton.styleFrom(
+                                  minimumSize: const Size(28, 28),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ),
+                              Text(
+                                '$quantity',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.add, size: 18),
+                                onPressed: onAdd,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 28,
+                                  minHeight: 28,
+                                ),
+                                style: IconButton.styleFrom(
+                                  minimumSize: const Size(28, 28),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.remove, size: 18),
-                              onPressed: onRemove,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 32,
-                                minHeight: 32,
-                              ),
-                            ),
-                            Text(
-                              '$quantity',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.add, size: 18),
-                              onPressed: onAdd,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 32,
-                                minHeight: 32,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

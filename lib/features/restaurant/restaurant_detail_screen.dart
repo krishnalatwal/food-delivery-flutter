@@ -17,6 +17,13 @@ import 'favourites_provider.dart';
 ///
 /// A thin menu can never look blank: an empty menu (or an empty
 /// veg-only filter) renders an explicit empty state.
+///
+/// NOTE: the menu slivers are built flat into the [CustomScrollView].
+/// An earlier version wrapped them in a [SliverMainAxisGroup]; that
+/// triggered rendering assertions (infinite-width layout of the ADD
+/// button, and '!semantics.parentDataDirty' on device) when the menu
+/// loaded or the veg filter changed, so the group is deliberately
+/// not used here.
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
   const RestaurantDetailScreen({super.key, required this.restaurant});
 
@@ -47,6 +54,139 @@ class _RestaurantDetailScreenState
     final cart = ref.watch(cartProvider);
     final favourites = ref.watch(favouriteRestaurantsProvider);
     final isFavourite = favourites.contains(restaurant.id);
+
+    final List<Widget> menuSlivers = menuAsync.when(
+      loading: () => const [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ],
+      error: (e, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text('Could not load menu: $e'),
+          ),
+        ),
+      ],
+      data: (menu) {
+        final visible =
+            _vegOnly ? menu.where((m) => m.isVeg).toList() : menu;
+        if (visible.isEmpty) {
+          return [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  children: [
+                    const Icon(Icons.restaurant_menu_outlined, size: 64),
+                    const SizedBox(height: 12),
+                    Text(
+                      menu.isEmpty
+                          ? 'No dishes listed yet'
+                          : 'No veg dishes here',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      menu.isEmpty
+                          ? 'This restaurant has not added its menu yet. Check back soon.'
+                          : 'Try turning off the veg-only filter.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ];
+        }
+        final grouped = <String, List<MenuItem>>{};
+        for (final item in visible) {
+          grouped.putIfAbsent(item.category, () => []).add(item);
+        }
+        final orderedCategories = [
+          ..._categoryOrder.where(grouped.containsKey),
+          ...grouped.keys.where((c) => !_categoryOrder.contains(c)),
+        ];
+        final slivers = <Widget>[];
+        for (final category in orderedCategories) {
+          slivers.add(
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(
+                  category,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+          );
+          slivers.add(
+            SliverList(
+              delegate: SliverChildBuilderDelegate((context, i) {
+                final item = grouped[category]![i];
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: FoodItemCard(
+                    item: item,
+                    quantity: ref
+                        .read(cartProvider.notifier)
+                        .quantityOf(item.id),
+                    onAdd: () =>
+                        ref.read(cartProvider.notifier).add(item),
+                    onRemove: () =>
+                        ref.read(cartProvider.notifier).remove(item),
+                  ),
+                );
+              }, childCount: grouped[category]!.length),
+            ),
+          );
+        }
+        // Reviews, after the menu.
+        final reviews = reviewsFor(restaurant.id);
+        if (reviews.isNotEmpty) {
+          slivers.add(
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(
+                  'Reviews',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
+          );
+          slivers.add(
+            SliverList(
+              delegate: SliverChildBuilderDelegate((context, i) {
+                final review = reviews[i];
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Card(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        child: Text(review.reviewer[0]),
+                      ),
+                      title: Text(
+                        '${review.reviewer} • ★ ${review.rating}',
+                      ),
+                      subtitle: Text(review.text),
+                    ),
+                  ),
+                );
+              }, childCount: reviews.length),
+            ),
+          );
+        }
+        slivers.add(
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        );
+        return slivers;
+      },
+    );
 
     return Scaffold(
       body: CustomScrollView(
@@ -196,137 +336,7 @@ class _RestaurantDetailScreenState
               ),
             ),
           ),
-          menuAsync.when(
-            loading: () => const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ),
-            error: (e, _) => SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text('Could not load menu: $e'),
-              ),
-            ),
-            data: (menu) {
-              final visible =
-                  _vegOnly ? menu.where((m) => m.isVeg).toList() : menu;
-              if (visible.isEmpty) {
-                return SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.restaurant_menu_outlined,
-                          size: 64,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          menu.isEmpty
-                              ? 'No dishes listed yet'
-                              : 'No veg dishes here',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          menu.isEmpty
-                              ? 'This restaurant has not added its menu yet. Check back soon.'
-                              : 'Try turning off the veg-only filter.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              final grouped = <String, List<MenuItem>>{};
-              for (final item in visible) {
-                grouped.putIfAbsent(item.category, () => []).add(item);
-              }
-              final orderedCategories = [
-                ..._categoryOrder.where(grouped.containsKey),
-                ...grouped.keys.where(
-                  (c) => !_categoryOrder.contains(c),
-                ),
-              ];
-              final slivers = <Widget>[];
-              for (final category in orderedCategories) {
-                slivers.add(
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      child: Text(
-                        category,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                  ),
-                );
-                slivers.add(
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate((context, i) {
-                      final item = grouped[category]![i];
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        child: FoodItemCard(
-                          item: item,
-                          quantity: ref
-                              .read(cartProvider.notifier)
-                              .quantityOf(item.id),
-                          onAdd: () =>
-                              ref.read(cartProvider.notifier).add(item),
-                          onRemove: () =>
-                              ref.read(cartProvider.notifier).remove(item),
-                        ),
-                      );
-                    }, childCount: grouped[category]!.length),
-                  ),
-                );
-              }
-              // Reviews, after the menu.
-              final reviews = reviewsFor(restaurant.id);
-              if (reviews.isNotEmpty) {
-                slivers.add(
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: Text(
-                        'Reviews',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                );
-                slivers.add(
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate((context, i) {
-                      final review = reviews[i];
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        child: Card(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              child: Text(review.reviewer[0]),
-                            ),
-                            title: Text(
-                              '${review.reviewer} • ★ ${review.rating}',
-                            ),
-                            subtitle: Text(review.text),
-                          ),
-                        ),
-                      );
-                    }, childCount: reviews.length),
-                  ),
-                );
-              }
-              slivers.add(
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              );
-              return SliverMainAxisGroup(slivers: slivers);
-            },
-          ),
+          ...menuSlivers,
         ],
       ),
       bottomNavigationBar: cart.isEmpty
