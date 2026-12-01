@@ -1,5 +1,6 @@
 /// Domain models — plain Dart, no Flutter imports, so they are easy
 /// to unit-test and to swap for a real backend later.
+library;
 
 class Restaurant {
   const Restaurant({
@@ -12,6 +13,9 @@ class Restaurant {
     required this.deliveryFee,
     required this.imageUrl,
     required this.isVeg,
+    required this.address,
+    required this.openingHours,
+    required this.costForTwo,
     this.offer,
     this.distanceKm = 2.5,
   });
@@ -25,6 +29,9 @@ class Restaurant {
   final double deliveryFee;
   final String imageUrl;
   final bool isVeg;
+  final String address;
+  final String openingHours;
+  final double costForTwo;
   final String? offer;
   final double distanceKm;
 
@@ -40,6 +47,7 @@ class MenuItem {
     required this.price,
     required this.imageUrl,
     required this.isVeg,
+    this.category = 'Mains',
     this.rating = 4.5,
     this.isBestseller = false,
   });
@@ -51,8 +59,24 @@ class MenuItem {
   final double price;
   final String imageUrl;
   final bool isVeg;
+  final String category;
   final double rating;
   final bool isBestseller;
+}
+
+/// A short mock review left by a customer for a restaurant.
+class Review {
+  const Review({
+    required this.restaurantId,
+    required this.reviewer,
+    required this.rating,
+    required this.text,
+  });
+
+  final String restaurantId;
+  final String reviewer;
+  final double rating;
+  final String text;
 }
 
 class CartItem {

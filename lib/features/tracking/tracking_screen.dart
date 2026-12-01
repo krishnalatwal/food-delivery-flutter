@@ -29,7 +29,7 @@ class TrackingScreen extends StatelessWidget {
             ),
             child: Stack(
               children: [
-                const SizedBox.expand(
+                SizedBox.expand(
                   child: CustomPaint(painter: _RoutePainter()),
                 ),
                 const Positioned(

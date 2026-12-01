@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../core/utils/promo.dart';
 import '../../core/widgets/app_widgets.dart';
 import 'cart_provider.dart';
 import '../checkout/checkout_screen.dart';
@@ -34,7 +35,15 @@ class CartScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your Cart')),
+      appBar: AppBar(
+        title: const Text('Your Cart'),
+        actions: [
+          TextButton(
+            onPressed: () => notifier.clear(),
+            child: const Text('Clear cart'),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -88,6 +97,10 @@ class CartScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           _BillRow(label: 'Item total', value: formatPrice(notifier.subtotal)),
           _BillRow(
+            label: 'GST (5%)',
+            value: formatPrice(gstOn(notifier.subtotal)),
+          ),
+          _BillRow(
             label: 'Delivery fee',
             value: notifier.deliveryFee == 0
                 ? 'FREE'
@@ -96,12 +109,15 @@ class CartScreen extends ConsumerWidget {
           const Divider(),
           _BillRow(
             label: 'To pay',
-            value: formatPrice(notifier.total),
+            value: formatPrice(
+              notifier.total + gstOn(notifier.subtotal),
+            ),
             bold: true,
           ),
           const SizedBox(height: 24),
           PrimaryButton(
-            label: 'Proceed to Checkout • ${formatPrice(notifier.total)}',
+            label:
+                'Proceed to Checkout • ${formatPrice(notifier.total + gstOn(notifier.subtotal))}',
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const CheckoutScreen()),
             ),

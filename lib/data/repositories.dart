@@ -10,6 +10,7 @@ abstract class RestaurantRepository {
   Future<List<Restaurant>> getRestaurants();
   Future<List<MenuItem>> getMenu(String restaurantId);
   Future<List<Restaurant>> search(String query);
+  Future<List<MenuItem>> searchDishes(String query);
 }
 
 class MockRestaurantRepository implements RestaurantRepository {
@@ -35,6 +36,17 @@ class MockRestaurantRepository implements RestaurantRepository {
           r.cuisines.any((c) => c.toLowerCase().contains(q));
     }).toList();
   }
+
+  @override
+  Future<List<MenuItem>> searchDishes(String query) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return [];
+    return mockMenuItems.where((m) {
+      return m.name.toLowerCase().contains(q) ||
+          m.description.toLowerCase().contains(q);
+    }).toList();
+  }
 }
 
 final restaurantRepositoryProvider = Provider<RestaurantRepository>(
@@ -50,4 +62,11 @@ final searchProvider = FutureProvider.family<List<Restaurant>, String>((
   query,
 ) {
   return ref.watch(restaurantRepositoryProvider).search(query);
+});
+
+final dishSearchProvider = FutureProvider.family<List<MenuItem>, String>((
+  ref,
+  query,
+) {
+  return ref.watch(restaurantRepositoryProvider).searchDishes(query);
 });

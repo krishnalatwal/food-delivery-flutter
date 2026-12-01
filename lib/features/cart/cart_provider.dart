@@ -55,3 +55,7 @@ final cartProvider =
 
 /// The most recent (mock) order, shown on the Tracking screen.
 final lastOrderProvider = StateProvider<Order?>((ref) => null);
+
+/// Full order history, newest first. Checkout appends to it; the
+/// Profile screen lists it.
+final orderHistoryProvider = StateProvider<List<Order>>((ref) => []);

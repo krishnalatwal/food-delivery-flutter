@@ -6,6 +6,10 @@ import 'models/models.dart';
 /// CDN / assets when you add a real backend. If offline, Flutter shows
 /// the grey placeholder in [NetworkImageWithFallback] behaviour via
 /// `errorBuilder` in the cards.
+///
+/// Every photo ID below was verified (HTTP 200) on 2026-12-01. The old
+/// Paneer Tikka photo (photo-1567188040759-fb8a883dc6d6) returned 404
+/// and was replaced.
 
 String _img(String id) =>
     'https://images.unsplash.com/$id?auto=format&fit=crop&w=800&q=80';
@@ -34,6 +38,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 29,
     imageUrl: _img('photo-1513104890138-7c749659a591'),
     isVeg: false,
+    address: '12, 80 Feet Road, Koramangala, Bengaluru 560095',
+    openingHours: '11:00 AM – 11:00 PM',
+    costForTwo: 600,
     offer: '50% OFF up to ₹120',
   ),
   Restaurant(
@@ -46,6 +53,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 0,
     imageUrl: _img('photo-1568901346375-23c9450c58cd'),
     isVeg: false,
+    address: '45, 100 Feet Road, Indiranagar, Bengaluru 560038',
+    openingHours: '11:30 AM – 11:30 PM',
+    costForTwo: 550,
     offer: 'Free delivery',
   ),
   Restaurant(
@@ -58,6 +68,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 19,
     imageUrl: _img('photo-1563379091339-03b21ab4a4f8'),
     isVeg: false,
+    address: '8, Church Street, Bengaluru 560001',
+    openingHours: '12:00 PM – 10:30 PM',
+    costForTwo: 650,
     offer: 'Buy 1 Get 1',
   ),
   Restaurant(
@@ -70,6 +83,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 0,
     imageUrl: _img('photo-1512621776951-a57141f2eefd'),
     isVeg: true,
+    address: '22, 27th Main, HSR Layout, Bengaluru 560102',
+    openingHours: '8:00 AM – 9:30 PM',
+    costForTwo: 500,
     offer: '20% OFF',
   ),
   Restaurant(
@@ -82,6 +98,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 25,
     imageUrl: _img('photo-1525755662778-989d0524087e'),
     isVeg: false,
+    address: '3, Residency Road, Bengaluru 560025',
+    openingHours: '12:00 PM – 11:00 PM',
+    costForTwo: 600,
   ),
   Restaurant(
     id: 'r6',
@@ -93,6 +112,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 0,
     imageUrl: _img('photo-1630383249896-424e482df921'),
     isVeg: true,
+    address: '17, MG Road, Bengaluru 560001',
+    openingHours: '7:00 AM – 10:00 PM',
+    costForTwo: 300,
     offer: 'Free delivery',
   ),
   Restaurant(
@@ -105,6 +127,9 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 15,
     imageUrl: _img('photo-1563805042-7684c019e1cb'),
     isVeg: true,
+    address: '9, Brigade Road, Bengaluru 560001',
+    openingHours: '10:00 AM – 11:30 PM',
+    costForTwo: 400,
   ),
   Restaurant(
     id: 'r8',
@@ -116,12 +141,15 @@ final List<Restaurant> mockRestaurants = [
     deliveryFee: 29,
     imageUrl: _img('photo-1585937421612-70a008356fbe'),
     isVeg: false,
+    address: '31, Lavelle Road, Bengaluru 560001',
+    openingHours: '12:00 PM – 11:00 PM',
+    costForTwo: 700,
     offer: 'Flat ₹100 OFF',
   ),
 ];
 
 final List<MenuItem> mockMenuItems = [
-  // Slice House
+  // Slice House (r1)
   MenuItem(
     id: 'm1',
     restaurantId: 'r1',
@@ -130,6 +158,7 @@ final List<MenuItem> mockMenuItems = [
     price: 249,
     imageUrl: _img('photo-1574071318508-1cdbab80d002'),
     isVeg: true,
+    category: 'Recommended',
     isBestseller: true,
   ),
   MenuItem(
@@ -150,8 +179,29 @@ final List<MenuItem> mockMenuItems = [
     price: 149,
     imageUrl: _img('photo-1573140247632-f8fd74997d5c'),
     isVeg: true,
+    category: 'Sides',
   ),
-  // Burger Theory
+  MenuItem(
+    id: 'm16',
+    restaurantId: 'r1',
+    name: 'Veggie Supreme Pizza',
+    description: 'Capsicum, onion, mushroom, sweet corn and olives.',
+    price: 299,
+    imageUrl: _img('photo-1565299624946-b28f40a0ae38'),
+    isVeg: true,
+    rating: 4.6,
+  ),
+  MenuItem(
+    id: 'm17',
+    restaurantId: 'r1',
+    name: 'Pasta Alfredo',
+    description: 'Creamy white sauce pasta with garlic and parmesan.',
+    price: 259,
+    imageUrl: _img('photo-1621996346565-e3dbc646d9a9'),
+    isVeg: true,
+    rating: 4.5,
+  ),
+  // Burger Theory (r2)
   MenuItem(
     id: 'm4',
     restaurantId: 'r2',
@@ -160,6 +210,7 @@ final List<MenuItem> mockMenuItems = [
     price: 299,
     imageUrl: _img('photo-1553979459-d2229ba7433b'),
     isVeg: false,
+    category: 'Recommended',
     isBestseller: true,
   ),
   MenuItem(
@@ -179,8 +230,29 @@ final List<MenuItem> mockMenuItems = [
     price: 119,
     imageUrl: _img('photo-1573080496219-bb080dd4f877'),
     isVeg: true,
+    category: 'Sides',
   ),
-  // Biryani Blues
+  MenuItem(
+    id: 'm18',
+    restaurantId: 'r2',
+    name: 'Chicken Zinger Burger',
+    description: 'Crispy fried chicken, lettuce, spicy mayo.',
+    price: 269,
+    imageUrl: _img('photo-1550547660-d9450f859349'),
+    isVeg: false,
+    rating: 4.6,
+  ),
+  MenuItem(
+    id: 'm19',
+    restaurantId: 'r2',
+    name: 'Chocolate Milkshake',
+    description: 'Thick chocolate shake topped with whipped cream.',
+    price: 149,
+    imageUrl: _img('photo-1572490122747-3968b75cc699'),
+    isVeg: true,
+    category: 'Beverages',
+  ),
+  // Biryani Blues (r3)
   MenuItem(
     id: 'm7',
     restaurantId: 'r3',
@@ -189,6 +261,7 @@ final List<MenuItem> mockMenuItems = [
     price: 329,
     imageUrl: _img('photo-1589302168068-964664d93dc0'),
     isVeg: false,
+    category: 'Recommended',
     isBestseller: true,
     rating: 4.8,
   ),
@@ -201,7 +274,28 @@ final List<MenuItem> mockMenuItems = [
     imageUrl: _img('photo-1596797038530-2c107229654b'),
     isVeg: true,
   ),
-  // Green Bowl
+  MenuItem(
+    id: 'm20',
+    restaurantId: 'r3',
+    name: 'Egg Biryani',
+    description: 'Masala egg, basmati rice, fried onion, raita.',
+    price: 229,
+    imageUrl: _img('photo-1589301760014-d929f3979dbc'),
+    isVeg: false,
+    rating: 4.4,
+  ),
+  MenuItem(
+    id: 'm21',
+    restaurantId: 'r3',
+    name: 'Chicken 65',
+    description: 'Spicy fried chicken bites with curry leaves.',
+    price: 249,
+    imageUrl: _img('photo-1603360946369-dc9bb6258143'),
+    isVeg: false,
+    category: 'Sides',
+    rating: 4.6,
+  ),
+  // Green Bowl Co. (r4)
   MenuItem(
     id: 'm9',
     restaurantId: 'r4',
@@ -210,9 +304,40 @@ final List<MenuItem> mockMenuItems = [
     price: 279,
     imageUrl: _img('photo-1546069901-ba9599a7e63c'),
     isVeg: true,
+    category: 'Recommended',
     isBestseller: true,
   ),
-  // Dragon Wok
+  MenuItem(
+    id: 'm22',
+    restaurantId: 'r4',
+    name: 'Mediterranean Salad',
+    description: 'Greens, feta, olives, cucumber, lemon dressing.',
+    price: 229,
+    imageUrl: _img('photo-1552566626-52f8b828add9'),
+    isVeg: true,
+    rating: 4.6,
+  ),
+  MenuItem(
+    id: 'm23',
+    restaurantId: 'r4',
+    name: 'Avocado Toast',
+    description: 'Sourdough, smashed avocado, seeds, chilli flakes.',
+    price: 199,
+    imageUrl: _img('photo-1544148103-0773bf10d330'),
+    isVeg: true,
+    rating: 4.5,
+  ),
+  MenuItem(
+    id: 'm24',
+    restaurantId: 'r4',
+    name: 'Berry Smoothie',
+    description: 'Mixed berries, banana, yogurt and honey.',
+    price: 149,
+    imageUrl: _img('photo-1612929633738-8fe44f7ec841'),
+    isVeg: true,
+    category: 'Beverages',
+  ),
+  // Dragon Wok (r5)
   MenuItem(
     id: 'm10',
     restaurantId: 'r5',
@@ -230,8 +355,29 @@ final List<MenuItem> mockMenuItems = [
     price: 299,
     imageUrl: _img('photo-1569058242253-92a9c755a0ec'),
     isVeg: false,
+    rating: 4.6,
   ),
-  // Dosa Junction
+  MenuItem(
+    id: 'm25',
+    restaurantId: 'r5',
+    name: 'Veg Manchurian',
+    description: 'Veggie dumplings in a spicy garlic sauce.',
+    price: 239,
+    imageUrl: _img('photo-1563245372-f21724e3856d'),
+    isVeg: true,
+    rating: 4.4,
+  ),
+  MenuItem(
+    id: 'm26',
+    restaurantId: 'r5',
+    name: 'Chicken Fried Rice',
+    description: 'Wok-tossed rice, chicken, egg, spring onion.',
+    price: 249,
+    imageUrl: _img('photo-1603133872878-684f208fb84b'),
+    isVeg: false,
+    rating: 4.5,
+  ),
+  // Dosa Junction (r6)
   MenuItem(
     id: 'm12',
     restaurantId: 'r6',
@@ -240,9 +386,40 @@ final List<MenuItem> mockMenuItems = [
     price: 129,
     imageUrl: _img('photo-1668236543090-82eba5ee5976'),
     isVeg: true,
+    category: 'Recommended',
     isBestseller: true,
   ),
-  // Sweet Tooth
+  MenuItem(
+    id: 'm27',
+    restaurantId: 'r6',
+    name: 'Onion Dosa',
+    description: 'Crisp dosa topped with caramelised onion.',
+    price: 149,
+    imageUrl: _img('photo-1631452180519-c014fe946bc7'),
+    isVeg: true,
+    rating: 4.6,
+  ),
+  MenuItem(
+    id: 'm28',
+    restaurantId: 'r6',
+    name: 'Idli Sambar',
+    description: 'Soft steamed idlis with hot sambar and chutney.',
+    price: 99,
+    imageUrl: _img('photo-1606491956689-2ea866880c84'),
+    isVeg: true,
+    rating: 4.5,
+  ),
+  MenuItem(
+    id: 'm29',
+    restaurantId: 'r6',
+    name: 'Filter Coffee',
+    description: 'Strong South Indian filter coffee, frothy.',
+    price: 49,
+    imageUrl: _img('photo-1626082927389-6cd097cdc6ec'),
+    isVeg: true,
+    category: 'Beverages',
+  ),
+  // Sweet Tooth (r7)
   MenuItem(
     id: 'm13',
     restaurantId: 'r7',
@@ -251,8 +428,42 @@ final List<MenuItem> mockMenuItems = [
     price: 199,
     imageUrl: _img('photo-1563805042-7684c019e1cb'),
     isVeg: true,
+    category: 'Desserts',
   ),
-  // Tandoori Nights
+  MenuItem(
+    id: 'm30',
+    restaurantId: 'r7',
+    name: 'Chocolate Brownie',
+    description: 'Warm fudge brownie with a chocolate drizzle.',
+    price: 179,
+    imageUrl: _img('photo-1578985545062-69928b1d9587'),
+    isVeg: true,
+    category: 'Desserts',
+    rating: 4.7,
+  ),
+  MenuItem(
+    id: 'm31',
+    restaurantId: 'r7',
+    name: 'Strawberry Cheesecake',
+    description: 'Creamy cheesecake with fresh strawberries.',
+    price: 219,
+    imageUrl: _img('photo-1565958011703-44f9829ba187'),
+    isVeg: true,
+    category: 'Desserts',
+    rating: 4.8,
+  ),
+  MenuItem(
+    id: 'm32',
+    restaurantId: 'r7',
+    name: 'Pancakes with Maple Syrup',
+    description: 'Fluffy pancakes, butter and maple syrup.',
+    price: 199,
+    imageUrl: _img('photo-1567620905732-2d1ec7ab7445'),
+    isVeg: true,
+    category: 'Desserts',
+    rating: 4.6,
+  ),
+  // Tandoori Nights (r8)
   MenuItem(
     id: 'm14',
     restaurantId: 'r8',
@@ -261,6 +472,7 @@ final List<MenuItem> mockMenuItems = [
     price: 349,
     imageUrl: _img('photo-1603894584373-5ac82b2ae398'),
     isVeg: false,
+    category: 'Recommended',
     isBestseller: true,
     rating: 4.7,
   ),
@@ -270,10 +482,155 @@ final List<MenuItem> mockMenuItems = [
     name: 'Paneer Tikka',
     description: 'Char-grilled paneer, peppers, mint chutney.',
     price: 289,
-    imageUrl: _img('photo-1567188040759-fb8a883dc6d6'),
+    // Old photo photo-1567188040759-fb8a883dc6d6 returned 404; replaced.
+    imageUrl: _img('photo-1565557623262-b51c2513a641'),
     isVeg: true,
+    rating: 4.6,
+  ),
+  MenuItem(
+    id: 'm33',
+    restaurantId: 'r8',
+    name: 'Chicken Tikka Masala',
+    description: 'Smoky chicken tikka in a rich masala gravy.',
+    price: 329,
+    imageUrl: _img('photo-1598103442097-8b74394b95c6'),
+    isVeg: false,
+    rating: 4.6,
+  ),
+  MenuItem(
+    id: 'm34',
+    restaurantId: 'r8',
+    name: 'Samosa (2 pc)',
+    description: 'Crisp pastry, spiced potato-pea filling, chutney.',
+    price: 99,
+    imageUrl: _img('photo-1601050690597-df0568f70950'),
+    isVeg: true,
+    category: 'Sides',
+    rating: 4.5,
   ),
 ];
 
 List<MenuItem> menuFor(String restaurantId) =>
     mockMenuItems.where((m) => m.restaurantId == restaurantId).toList();
+
+Restaurant? restaurantById(String id) {
+  for (final r in mockRestaurants) {
+    if (r.id == id) return r;
+  }
+  return null;
+}
+
+/// Short mock reviews, 2-3 per restaurant.
+final List<Review> mockReviews = [
+  Review(
+    restaurantId: 'r1',
+    reviewer: 'Ananya',
+    rating: 5,
+    text: 'Best pizza in Koramangala, crust is always fresh.',
+  ),
+  Review(
+    restaurantId: 'r1',
+    reviewer: 'Rohit',
+    rating: 4,
+    text: 'Margherita is solid, delivery was quick.',
+  ),
+  Review(
+    restaurantId: 'r2',
+    reviewer: 'Sneha',
+    rating: 4,
+    text: 'Smash burger is juicy, fries could be crispier.',
+  ),
+  Review(
+    restaurantId: 'r2',
+    reviewer: 'Arjun',
+    rating: 5,
+    text: 'Paneer crunch burger is my regular order now.',
+  ),
+  Review(
+    restaurantId: 'r3',
+    reviewer: 'Kavya',
+    rating: 5,
+    text: 'Proper Hyderabadi biryani, generous portions.',
+  ),
+  Review(
+    restaurantId: 'r3',
+    reviewer: 'Imran',
+    rating: 4,
+    text: 'Good spice level, raita was fresh.',
+  ),
+  Review(
+    restaurantId: 'r3',
+    reviewer: 'Meera',
+    rating: 5,
+    text: 'Ordered for the family, everyone loved it.',
+  ),
+  Review(
+    restaurantId: 'r4',
+    reviewer: 'Nikhil',
+    rating: 4,
+    text: 'Buddha bowl is filling without feeling heavy.',
+  ),
+  Review(
+    restaurantId: 'r4',
+    reviewer: 'Priya',
+    rating: 5,
+    text: 'Finally a healthy place that actually tastes good.',
+  ),
+  Review(
+    restaurantId: 'r5',
+    reviewer: 'Vikram',
+    rating: 4,
+    text: 'Hakka noodles are spot on, good quantity.',
+  ),
+  Review(
+    restaurantId: 'r5',
+    reviewer: 'Divya',
+    rating: 4,
+    text: 'Chilli chicken has a nice kick to it.',
+  ),
+  Review(
+    restaurantId: 'r6',
+    reviewer: 'Lakshmi',
+    rating: 5,
+    text: 'Dosa is crisp like it should be, sambar is hot.',
+  ),
+  Review(
+    restaurantId: 'r6',
+    reviewer: 'Karthik',
+    rating: 4,
+    text: 'Quick delivery and the chutney is fresh.',
+  ),
+  Review(
+    restaurantId: 'r7',
+    reviewer: 'Aisha',
+    rating: 5,
+    text: 'The sundae is dangerously good.',
+  ),
+  Review(
+    restaurantId: 'r7',
+    reviewer: 'Tanvi',
+    rating: 5,
+    text: 'Cheesecake is the best dessert I have had delivered.',
+  ),
+  Review(
+    restaurantId: 'r7',
+    reviewer: 'Rahul',
+    rating: 4,
+    text: 'Brownie arrived warm, will order again.',
+  ),
+  Review(
+    restaurantId: 'r8',
+    reviewer: 'Simran',
+    rating: 5,
+    text: 'Butter chicken tastes just like the restaurant.',
+  ),
+  Review(
+    restaurantId: 'r8',
+    reviewer: 'Aman',
+    rating: 4,
+    text: 'Paneer tikka is smoky and well marinated.',
+  ),
+];
+
+List<Review> reviewsFor(String restaurantId) =>
+    mockReviews.where((r) => r.restaurantId == restaurantId).toList();
