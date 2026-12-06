@@ -43,8 +43,8 @@ data only** — no API keys, no Firebase, no Google Maps key needed to run it.
 - **Notifications (mock)** — order updates and offers with unread dots
   and a badge on the Home bell; tap one to mark it read, or mark all read
 - **Live Order Tracking (mock)** — 4 progress steps (Confirmed →
-  Preparing → Out for delivery → Delivered), stylised map placeholder
-  with a route line and rider pin, delivery-partner card
+  Preparing → Out for delivery → Delivered), a live OpenStreetMap with
+  the rider moving from the restaurant to home, delivery-partner card
 - **Profile** — working System / Light / Dark theme switcher, order
   history (all mock orders, newest first), favourites list, and settings
   rows that open info screens
@@ -146,10 +146,10 @@ Nothing is needed to run the starter. These are the next steps:
 
 1. **Real backend** — replace `MockRestaurantRepository` with a REST /
    Firebase implementation; models are already plain Dart and testable.
-2. **Google Maps** — Tracking currently uses a stylised placeholder.
-   Add `google_maps_flutter` + a Maps API key (Android `AndroidManifest.xml`
-   / iOS `AppDelegate`) and replace the placeholder container in
-   `lib/features/tracking/tracking_screen.dart`.
+2. **Live rider position** — Tracking now shows a real OpenStreetMap
+   (`flutter_map`, no key needed), but the rider position is mock — a
+   timer moves it along the route. A real backend would push the live
+   position into `DeliveryMap.riderProgress`.
 3. **Real payments** — Checkout is mock only. Add Razorpay / Stripe
    (test keys first) in `lib/features/checkout/checkout_screen.dart`.
 4. **Auth** — add Firebase Auth / Supabase Auth; Profile is currently

@@ -1,72 +1,87 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import 'delivery_map.dart';
 
-/// Live Order Tracking (mock): progress steps + a map placeholder.
-/// No Google Maps key is needed — the map area is a stylised placeholder
-/// with a route line and rider pin. Swap it for `google_maps_flutter`
-/// later (see README “What still needs a real backend”).
-class TrackingScreen extends StatelessWidget {
+/// Live Order Tracking: progress steps + a live OpenStreetMap with the
+/// rider moving from the restaurant to home. No API key or billing is
+/// needed (OpenStreetMap tiles); the coordinates and the rider position
+/// are mock for now — a real backend would send the live position.
+class TrackingScreen extends StatefulWidget {
   const TrackingScreen({super.key, required this.order});
 
   final Order order;
 
   @override
+  State<TrackingScreen> createState() => _TrackingScreenState();
+}
+
+class _TrackingScreenState extends State<TrackingScreen> {
+  // Mock Koramangala coordinates for the restaurant and the home address.
+  static const _restaurant = LatLng(12.9352, 77.6245);
+  static const _home = LatLng(12.9279, 77.6271);
+
+  /// 0 = at the restaurant, 1 = at home.
+  late double _progress;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // The rider starts at the restaurant and moves toward home as the
+    // order progresses; a delivered order sits at home.
+    _progress = switch (widget.order.statusIndex) {
+      0 => 0.0,
+      1 => 0.05,
+      2 => 0.5,
+      _ => 1.0,
+    };
+    if (_progress < 1.0) {
+      _timer = Timer.periodic(const Duration(seconds: 2), (_) {
+        if (!mounted) return;
+        setState(() {
+          _progress = (_progress + 0.1).clamp(0.0, 1.0);
+        });
+        if (_progress >= 1.0) _timer?.cancel();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final order = widget.order;
     return Scaffold(
       appBar: AppBar(title: Text('Order ${order.id}')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // --- Map placeholder ---
-          Container(
-            height: 220,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(20),
+          // --- Live map ---
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 220,
+              child: DeliveryMap(
+                restaurant: _restaurant,
+                home: _home,
+                riderProgress: _progress,
+              ),
             ),
-            child: Stack(
-              children: [
-                SizedBox.expand(
-                  child: CustomPaint(painter: _RoutePainter()),
-                ),
-                const Positioned(
-                  left: 24,
-                  top: 24,
-                  child: Icon(Icons.restaurant, size: 32, color: AppColors.primary),
-                ),
-                const Positioned(
-                  right: 32,
-                  bottom: 32,
-                  child: Icon(Icons.home, size: 32, color: AppColors.primary),
-                ),
-                Positioned(
-                  left: 120,
-                  top: 90,
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.delivery_dining,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: 16,
-                  bottom: 12,
-                  child: Text(
-                    'Map placeholder — add google_maps_flutter + API key later',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Map data © OpenStreetMap contributors',
+            style: TextStyle(fontSize: 12),
           ),
           const SizedBox(height: 20),
           Text(
@@ -111,22 +126,4 @@ class TrackingScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RoutePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.primary
-      ..strokeWidth = 4
-      ..style = PaintingStyle.stroke;
-    final path = Path()
-      ..moveTo(40, 40)
-      ..quadraticBezierTo(size.width * 0.5, size.height * 0.2, size.width * 0.6, size.height * 0.55)
-      ..quadraticBezierTo(size.width * 0.7, size.height * 0.8, size.width - 48, size.height - 48);
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
