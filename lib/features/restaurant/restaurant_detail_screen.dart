@@ -7,6 +7,7 @@ import '../../core/widgets/cards.dart';
 import '../../data/mock_data.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories.dart';
+import '../cart/cart_actions.dart';
 import '../cart/cart_provider.dart';
 import '../cart/cart_screen.dart';
 import 'favourites_provider.dart';
@@ -135,8 +136,9 @@ class _RestaurantDetailScreenState
                     quantity: ref
                         .read(cartProvider.notifier)
                         .quantityOf(item.id),
-                    onAdd: () =>
-                        ref.read(cartProvider.notifier).add(item),
+                    // Goes through the shared helper: if the cart holds
+                    // another restaurant's items, the user is asked first.
+                    onAdd: () => addToCart(context, ref, item),
                     onRemove: () =>
                         ref.read(cartProvider.notifier).remove(item),
                   ),

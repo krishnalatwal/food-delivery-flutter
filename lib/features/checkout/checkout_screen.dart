@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/promo.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../data/mock_data.dart';
 import '../../data/models/models.dart';
 import '../cart/cart_provider.dart';
 import '../restaurant/favourites_provider.dart';
@@ -21,7 +22,6 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   String _payment = 'UPI';
-  String _address = savedAddresses[0];
   final _promoController = TextEditingController();
   double _discount = 0;
   String? _promoError;
@@ -34,6 +34,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   void _applyPromo(double subtotal) {
     final code = _promoController.text;
+    // Promo is optional: an empty field just means no discount, and
+    // must never show an error.
+    if (code.trim().isEmpty) {
+      setState(() {
+        _discount = 0;
+        _promoError = null;
+      });
+      return;
+    }
     final discount = promoDiscount(code, subtotal);
     setState(() {
       if (discount > 0) {
@@ -49,6 +58,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final notifier = ref.read(cartProvider.notifier);
+    // The address is shared with Home — changing it at the top of the
+    // home screen changes it here too.
+    final address = ref.watch(selectedAddressProvider);
     final subtotal = notifier.subtotal;
     final gst = gstOn(subtotal);
     final delivery = notifier.deliveryFee;
@@ -62,8 +74,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const Text('Deliver to', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           RadioGroup<String>(
-            groupValue: _address,
-            onChanged: (v) => setState(() => _address = v!),
+            groupValue: address,
+            onChanged: (v) => ref
+                .read(selectedAddressProvider.notifier)
+                .state = v!,
             child: Column(
               children: savedAddresses
                   .map(
@@ -100,7 +114,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Promo code', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const Text('Promo code (optional)', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           // Promo code, stacked (not a Row): a Row with a button inside
           // a ListView sliver can be laid out with an unbounded width
@@ -112,7 +126,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             controller: _promoController,
             textCapitalization: TextCapitalization.characters,
             decoration: InputDecoration(
-              hintText: 'CRAVE50 or WELCOME20',
+              hintText: 'Optional — CRAVE50 or WELCOME20',
               errorText: _promoError,
             ),
           ),
@@ -169,7 +183,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               final items = ref.read(cartProvider);
               final order = Order(
                 id: 'CRV${DateTime.now().millisecondsSinceEpoch % 100000}',
-                restaurantName: 'Your order',
+                restaurantName:
+                    restaurantById(notifier.restaurantId)?.name ??
+                    'Your order',
                 items: items,
                 total: toPay,
                 statusIndex: 1, // preparing

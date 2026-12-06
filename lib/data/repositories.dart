@@ -41,7 +41,9 @@ class MockRestaurantRepository implements RestaurantRepository {
   Future<List<MenuItem>> searchDishes(String query) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return [];
+    // Empty query shows every dish in the app, so opening Search
+    // lists the food instead of an empty screen.
+    if (q.isEmpty) return mockMenuItems;
     return mockMenuItems.where((m) {
       return m.name.toLowerCase().contains(q) ||
           m.description.toLowerCase().contains(q);

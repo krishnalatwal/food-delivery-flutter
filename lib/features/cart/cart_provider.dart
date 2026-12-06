@@ -33,6 +33,24 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
     }
   }
 
+  /// The restaurant this cart belongs to, or null when the cart is empty.
+  /// A cart holds items from one restaurant only — see [conflictsWith].
+  String? get restaurantId =>
+      state.isEmpty ? null : state.first.item.restaurantId;
+
+  /// True when [item] is from a different restaurant than the cart.
+  /// Adding it must clear the cart first (the UI asks before doing so).
+  bool conflictsWith(MenuItem item) {
+    final current = restaurantId;
+    return current != null && current != item.restaurantId;
+  }
+
+  /// Clears the cart and adds [item] — the "start a fresh order" action,
+  /// used after the user confirms replacing the cart.
+  void replaceWith(MenuItem item) {
+    state = [CartItem(item: item)];
+  }
+
   int quantityOf(String menuItemId) {
     final found = state.where((c) => c.item.id == menuItemId);
     return found.isEmpty ? 0 : found.first.quantity;

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/promo.dart';
 import '../../core/widgets/app_widgets.dart';
+import '../../data/mock_data.dart';
 import 'cart_provider.dart';
 import '../checkout/checkout_screen.dart';
 
@@ -47,6 +48,18 @@ class CartScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // The cart holds one restaurant's items only, so say which.
+          if (notifier.restaurantId != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'From ${restaurantById(notifier.restaurantId!)?.name ?? 'a restaurant'}',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ...cart.map(
             (c) => Card(
               child: ListTile(

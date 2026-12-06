@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/cards.dart';
 import '../../data/mock_data.dart';
 import '../../data/repositories.dart';
+import '../cart/cart_actions.dart';
 import '../cart/cart_provider.dart';
 import '../restaurant/restaurant_detail_screen.dart';
 
@@ -116,9 +117,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     ),
                                     trailing: quantity == 0
                                         ? OutlinedButton(
-                                            onPressed: () => ref
-                                                .read(cartProvider.notifier)
-                                                .add(dish),
+                                            onPressed: () => addToCart(
+                                              context,
+                                              ref,
+                                              dish,
+                                            ),
                                             child: const Text('ADD'),
                                           )
                                         : Row(
@@ -135,11 +138,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                               Text('$quantity'),
                                               IconButton(
                                                 icon: const Icon(Icons.add),
-                                                onPressed: () => ref
-                                                    .read(
-                                                      cartProvider.notifier,
-                                                    )
-                                                    .add(dish),
+                                                onPressed: () => addToCart(
+                                                  context,
+                                                  ref,
+                                                  dish,
+                                                ),
                                               ),
                                             ],
                                           ),
