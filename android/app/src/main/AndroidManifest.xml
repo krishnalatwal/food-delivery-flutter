@@ -1,4 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required for all network images (Unsplash photos) and the
+         OpenStreetMap tiles on the Tracking screen. Without this, a
+         release build has no network access at all and every photo
+         falls back to its placeholder icon. (Debug builds get this
+         permission automatically, which is why photos worked on the
+         Mac/simulator but not in the release APK.) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="food_delivery_flutter"
         android:name="${applicationName}"
