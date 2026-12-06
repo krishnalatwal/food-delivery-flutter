@@ -181,11 +181,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             icon: Icons.check,
             onPressed: () {
               final items = ref.read(cartProvider);
+              final restaurantId = notifier.restaurantId;
               final order = Order(
                 id: 'CRV${DateTime.now().millisecondsSinceEpoch % 100000}',
-                restaurantName:
-                    restaurantById(notifier.restaurantId)?.name ??
-                    'Your order',
+                restaurantName: restaurantId == null
+                    ? 'Your order'
+                    : restaurantById(restaurantId)?.name ?? 'Your order',
                 items: items,
                 total: toPay,
                 statusIndex: 1, // preparing

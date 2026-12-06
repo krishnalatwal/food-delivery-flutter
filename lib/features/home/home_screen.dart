@@ -22,26 +22,28 @@ class HomeScreen extends ConsumerWidget {
     final picked = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'Deliver to',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        child: RadioGroup<String>(
+          groupValue: selected,
+          onChanged: (v) => Navigator.of(context).pop(v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Deliver to',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
               ),
-            ),
-            ...savedAddresses.map(
-              (address) => RadioListTile<String>(
-                title: Text(address),
-                value: address,
-                groupValue: selected,
-                onChanged: (v) => Navigator.of(context).pop(v),
+              ...savedAddresses.map(
+                (address) => RadioListTile<String>(
+                  title: Text(address),
+                  value: address,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
