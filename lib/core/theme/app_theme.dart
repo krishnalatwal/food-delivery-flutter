@@ -5,21 +5,37 @@ import 'app_colors.dart';
 
 /// Light + dark [ThemeData] built on Material 3.
 ///
-/// Typography is deliberately simple for the starter: the system font
-/// stack with a clear display / title / body scale. Swap in a custom
-/// font (e.g. via `google_fonts`) in one place here when you want to.
+/// The [ColorScheme] comes from the OS on Android 12+ when a dynamic
+/// scheme is supplied (Material You — the palette follows the wallpaper
+/// tones, via `dynamic_color`); otherwise it is built from the brand
+/// seed below. Typography is deliberately simple for the starter: the
+/// system font stack with a clear display / title / body scale. Swap in
+/// a custom font (e.g. via `google_fonts`) in one place here when you
+/// want to.
 abstract final class AppTheme {
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  /// Light theme, optionally built from a dynamic (wallpaper) scheme.
+  static ThemeData lightWithDynamic([ColorScheme? dynamicScheme]) =>
+      _build(Brightness.light, dynamicScheme);
+
+  /// Dark theme, optionally built from a dynamic (wallpaper) scheme.
+  static ThemeData darkWithDynamic([ColorScheme? dynamicScheme]) =>
+      _build(Brightness.dark, dynamicScheme);
+
+  static ThemeData _build(Brightness brightness, [ColorScheme? dynamicScheme]) {
     final isLight = brightness == Brightness.light;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: brightness,
-      primary: AppColors.primary,
-      secondary: AppColors.secondary,
-    );
+    // Dynamic scheme wins when the OS provides one; the brand seed is
+    // the fallback (older Android, iOS, desktop, and tests).
+    final scheme =
+        dynamicScheme ??
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: brightness,
+          primary: AppColors.primary,
+          secondary: AppColors.secondary,
+        );
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -58,8 +74,11 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          // Follows the scheme's primary (brand orange by default,
+          // wallpaper tone on Android 12+) so the CTA never fights
+          // the dynamic palette.
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
@@ -96,7 +115,7 @@ abstract final class AppTheme {
         backgroundColor: isLight
             ? AppColors.lightSurface
             : AppColors.darkSurface,
-        indicatorColor: AppColors.primarySoft,
+        indicatorColor: scheme.primaryContainer,
         labelTextStyle: WidgetStateProperty.all(
           const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         ),

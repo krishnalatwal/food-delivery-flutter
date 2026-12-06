@@ -214,12 +214,17 @@ class _RestaurantDetailScreenState
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: Image.network(
-                restaurant.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: const Icon(Icons.restaurant, size: 64),
+              // Same Hero tag as the card on Home/Search: the photo flies
+              // here from the list when the restaurant opens.
+              background: Hero(
+                tag: 'restaurant-image-${restaurant.id}',
+                child: Image.network(
+                  restaurant.imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    child: const Icon(Icons.restaurant, size: 64),
+                  ),
                 ),
               ),
             ),

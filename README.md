@@ -48,6 +48,14 @@ Warm & appetising, Swiggy/Zomato-inspired but cleaner:
   (ratings / highlights) · **Success:** `#1E9E6A`
 - **Material 3**, light + dark themes, rounded cards (20 px radius),
   large food photos, generous spacing
+- **Material You dynamic color** (`dynamic_color`): on Android 12+ the
+  palette follows the wallpaper tones; everywhere else the brand seed
+  above is used. See `AppTheme.lightWithDynamic` in `app_theme.dart`.
+- **Adaptive navigation**: bottom bar on phones, a `NavigationRail` on
+  tablets, foldables and wide windows (≥ 600 dp) — same four tabs,
+  driven by one list in `app.dart`.
+- **Micro-interactions**: the restaurant photo flies into the detail
+  screen with a `Hero`, and the ADD stepper's quantity pops on change.
 - Design tokens live in one place: `lib/core/theme/app_colors.dart`
   and `lib/core/theme/app_theme.dart` — change the palette there and
   the whole app follows. Reusable components:

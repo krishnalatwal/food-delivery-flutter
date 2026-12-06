@@ -13,6 +13,9 @@ dependencies:
   flutter_riverpod: ^2.5.1
   # Riverpod's StateNotifier lives here in v2
   state_notifier: ^1.0.0
+  # Material You: on Android 12+ the theme adapts to the wallpaper
+  # tones; everywhere else the seed below is used (see app_theme.dart).
+  dynamic_color: ^1.7.0
   # Small, well-known helpers only — no backend / keys needed
   intl: ^0.19.0
 

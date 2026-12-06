@@ -28,15 +28,20 @@ class RestaurantCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                Image.network(
-                  restaurant.imageUrl,
-                  height: 170,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
+                // Hero: the photo flies into the detail screen's app bar
+                // image (same tag there), so the tap feels continuous.
+                Hero(
+                  tag: 'restaurant-image-${restaurant.id}',
+                  child: Image.network(
+                    restaurant.imageUrl,
                     height: 170,
-                    color: AppColors.primarySoft,
-                    child: const Icon(Icons.restaurant, size: 48),
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      height: 170,
+                      color: AppColors.primarySoft,
+                      child: const Icon(Icons.restaurant, size: 48),
+                    ),
                   ),
                 ),
                 if (restaurant.offer != null)
@@ -265,10 +270,21 @@ class FoodItemCard extends StatelessWidget {
                                   padding: EdgeInsets.zero,
                                 ),
                               ),
-                              Text(
-                                '$quantity',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
+                              // The number pops on every change, so the
+                              // stepper feels alive instead of just swapping.
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 180),
+                                transitionBuilder: (child, animation) =>
+                                    ScaleTransition(
+                                      scale: animation,
+                                      child: child,
+                                    ),
+                                child: Text(
+                                  '$quantity',
+                                  key: ValueKey(quantity),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                               IconButton(
