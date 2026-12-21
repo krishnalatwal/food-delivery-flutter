@@ -102,8 +102,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Promo section is below the fold; drag the checkout list up.
+      // (scrollUntilVisible is ambiguous here: nested scrollables.)
+      await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
       expect(find.text('Promo code (optional)'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Apply'), 200);
+      await tester.ensureVisible(find.text('Apply'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();

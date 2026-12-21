@@ -21,31 +21,35 @@ class HomeScreen extends ConsumerWidget {
     final selected = ref.read(selectedAddressProvider);
     final picked = await showModalBottomSheet<String>(
       context: context,
-      builder: (context) => SafeArea(
-        child: RadioGroup<String>(
-          groupValue: selected,
-          onChanged: (v) => Navigator.of(context).pop(v),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Deliver to',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
+      builder:
+          (context) => SafeArea(
+            child: RadioGroup<String>(
+              groupValue: selected,
+              onChanged: (v) => Navigator.of(context).pop(v),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'Deliver to',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  ...savedAddresses.map(
+                    (address) => RadioListTile<String>(
+                      title: Text(address),
+                      value: address,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
               ),
-              ...savedAddresses.map(
-                (address) => RadioListTile<String>(
-                  title: Text(address),
-                  value: address,
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
+            ),
           ),
-        ),
-      ),
     );
     if (picked != null) {
       ref.read(selectedAddressProvider.notifier).state = picked;
@@ -100,11 +104,12 @@ class HomeScreen extends ConsumerWidget {
             label: Text('$unread'),
             child: IconButton(
               icon: const Icon(Icons.notifications_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const NotificationsScreen(),
-                ),
-              ),
+              onPressed:
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
+                  ),
             ),
           ),
         ],
@@ -113,11 +118,12 @@ class HomeScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Could not load: $e')),
         data: (restaurants) {
-          final filtered = selectedCategory == null
-              ? restaurants
-              : restaurants
-                    .where((r) => r.cuisines.contains(selectedCategory))
-                    .toList();
+          final filtered =
+              selectedCategory == null
+                  ? restaurants
+                  : restaurants
+                      .where((r) => r.cuisines.contains(selectedCategory))
+                      .toList();
           final shown = filtered.isEmpty ? restaurants : filtered;
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -129,9 +135,10 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               TextField(
                 readOnly: true,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SearchScreen()),
-                ),
+                onTap:
+                    () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const SearchScreen()),
+                    ),
                 decoration: const InputDecoration(
                   hintText: 'Search for restaurants, dishes…',
                   prefixIcon: Icon(Icons.search),
@@ -150,9 +157,10 @@ class HomeScreen extends ConsumerWidget {
                     return ChoiceChip(
                       label: Text(cat),
                       selected: selected,
-                      onSelected: (_) => ref
-                          .read(_categoryProvider.notifier)
-                          .state = selected ? null : cat,
+                      onSelected:
+                          (_) =>
+                              ref.read(_categoryProvider.notifier).state =
+                                  selected ? null : cat,
                     );
                   },
                 ),
@@ -163,7 +171,7 @@ class HomeScreen extends ConsumerWidget {
               ...shown.map(
                 (r) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: RestaurantCard(restaurant: r),
+                  child: RestaurantCard(restaurant: r, heroContext: 'home'),
                 ),
               ),
               const SizedBox(height: 8),

@@ -41,7 +41,13 @@ class SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         if (actionLabel != null)
           TextButton(onPressed: onAction, child: Text(actionLabel!)),
       ],
@@ -51,12 +57,7 @@ class SectionHeader extends StatelessWidget {
 
 /// Small pill used for veg / non-veg, offers and ratings.
 class AppChip extends StatelessWidget {
-  const AppChip({
-    super.key,
-    required this.label,
-    this.color,
-    this.icon,
-  });
+  const AppChip({super.key, required this.label, this.color, this.icon});
 
   final String label;
   final Color? color;
@@ -73,10 +74,7 @@ class AppChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14),
-            const SizedBox(width: 4),
-          ],
+          if (icon != null) ...[Icon(icon, size: 14), const SizedBox(width: 4)],
           Text(
             label,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),

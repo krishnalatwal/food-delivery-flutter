@@ -9,20 +9,36 @@ import '../../features/restaurant/restaurant_detail_screen.dart';
 /// Big photo on top, name + rating + meta below, offer chip if present.
 /// All images use an [errorBuilder] so the app still looks fine offline.
 class RestaurantCard extends StatelessWidget {
-  const RestaurantCard({super.key, required this.restaurant});
+  const RestaurantCard({
+    super.key,
+    required this.restaurant,
+    this.heroContext = 'list',
+  });
 
   final Restaurant restaurant;
+
+  /// Distinguishes the same restaurant appearing in multiple kept-alive
+  /// tabs (Home + Search in an IndexedStack): Hero tags must be unique
+  /// within a route subtree, so each tab passes its own context.
+  final String heroContext;
+
+  String get _heroTag => 'restaurant-image-$heroContext-${restaurant.id}';
 
   @override
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => RestaurantDetailScreen(restaurant: restaurant),
-          ),
-        ),
+        onTap:
+            () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder:
+                    (_) => RestaurantDetailScreen(
+                      restaurant: restaurant,
+                      heroTag: _heroTag,
+                    ),
+              ),
+            ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -31,17 +47,18 @@ class RestaurantCard extends StatelessWidget {
                 // Hero: the photo flies into the detail screen's app bar
                 // image (same tag there), so the tap feels continuous.
                 Hero(
-                  tag: 'restaurant-image-${restaurant.id}',
+                  tag: _heroTag,
                   child: Image.network(
                     restaurant.imageUrl,
                     height: 170,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      height: 170,
-                      color: AppColors.primarySoft,
-                      child: const Icon(Icons.restaurant, size: 48),
-                    ),
+                    errorBuilder:
+                        (_, _, _) => Container(
+                          height: 170,
+                          color: AppColors.primarySoft,
+                          child: const Icon(Icons.restaurant, size: 48),
+                        ),
                   ),
                 ),
                 if (restaurant.offer != null)
@@ -89,9 +106,7 @@ class RestaurantCard extends StatelessWidget {
                   Text(
                     restaurant.cuisineLabel,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -99,17 +114,31 @@ class RestaurantCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.timer_outlined, size: 16),
                       const SizedBox(width: 4),
-                      Text(formatMinutes(restaurant.deliveryTimeMinutes)),
+                      Flexible(
+                        child: Text(
+                          formatMinutes(restaurant.deliveryTimeMinutes),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       const Icon(Icons.location_on_outlined, size: 16),
                       const SizedBox(width: 4),
-                      Text('${restaurant.distanceKm} km'),
-                      const Spacer(),
-                      Text(
-                        restaurant.deliveryFee == 0
-                            ? 'Free delivery'
-                            : '₹${restaurant.deliveryFee.toInt()} delivery',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      Flexible(
+                        child: Text(
+                          '${restaurant.distanceKm} km',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          restaurant.deliveryFee == 0
+                              ? 'Free delivery'
+                              : '₹${restaurant.deliveryFee.toInt()} delivery',
+                          textAlign: TextAlign.end,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -186,9 +215,10 @@ class FoodItemCard extends StatelessWidget {
                       Icon(
                         Icons.circle,
                         size: 12,
-                        color: item.isVeg
-                            ? AppColors.accentGreen
-                            : AppColors.accentRed,
+                        color:
+                            item.isVeg
+                                ? AppColors.accentGreen
+                                : AppColors.accentRed,
                       ),
                       const SizedBox(width: 6),
                       if (item.isBestseller)
@@ -203,7 +233,10 @@ class FoodItemCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(item.name, style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    item.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   Text(
                     item.description,
                     maxLines: 2,
@@ -233,78 +266,77 @@ class FoodItemCard extends StatelessWidget {
                       width: 96,
                       height: 84,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        width: 96,
-                        height: 84,
-                        color: AppColors.primarySoft,
-                        child: const Icon(Icons.fastfood),
-                      ),
+                      errorBuilder:
+                          (_, _, _) => Container(
+                            width: 96,
+                            height: 84,
+                            color: AppColors.primarySoft,
+                            child: const Icon(Icons.fastfood),
+                          ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   quantity == 0
                       ? OutlinedButton(
-                          onPressed: onAdd,
-                          child: const Text('ADD'),
-                        )
+                        onPressed: onAdd,
+                        child: const Text('ADD'),
+                      )
                       : Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: AppColors.primary),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.remove, size: 18),
-                                onPressed: onRemove,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                  minWidth: 28,
-                                  minHeight: 28,
-                                ),
-                                style: IconButton.styleFrom(
-                                  minimumSize: const Size(28, 28),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ),
-                              // The number pops on every change, so the
-                              // stepper feels alive instead of just swapping.
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 180),
-                                transitionBuilder: (child, animation) =>
-                                    ScaleTransition(
-                                      scale: animation,
-                                      child: child,
-                                    ),
-                                child: Text(
-                                  '$quantity',
-                                  key: ValueKey(quantity),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.add, size: 18),
-                                onPressed: onAdd,
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                  minWidth: 28,
-                                  minHeight: 28,
-                                ),
-                                style: IconButton.styleFrom(
-                                  minimumSize: const Size(28, 28),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ),
-                            ],
-                          ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: AppColors.primary),
+                          borderRadius: BorderRadius.circular(8),
                         ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.remove, size: 18),
+                              onPressed: onRemove,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 28,
+                                minHeight: 28,
+                              ),
+                              style: IconButton.styleFrom(
+                                minimumSize: const Size(28, 28),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                padding: EdgeInsets.zero,
+                              ),
+                            ),
+                            // The number pops on every change, so the
+                            // stepper feels alive instead of just swapping.
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 180),
+                              transitionBuilder:
+                                  (child, animation) => ScaleTransition(
+                                    scale: animation,
+                                    child: child,
+                                  ),
+                              child: Text(
+                                '$quantity',
+                                key: ValueKey(quantity),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.add, size: 18),
+                              onPressed: onAdd,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 28,
+                                minHeight: 28,
+                              ),
+                              style: IconButton.styleFrom(
+                                minimumSize: const Size(28, 28),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                padding: EdgeInsets.zero,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                 ],
               ),
             ),

@@ -26,9 +26,17 @@ import 'favourites_provider.dart';
 /// loaded or the veg filter changed, so the group is deliberately
 /// not used here.
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
-  const RestaurantDetailScreen({super.key, required this.restaurant});
+  const RestaurantDetailScreen({
+    super.key,
+    required this.restaurant,
+    this.heroTag,
+  });
 
   final Restaurant restaurant;
+
+  /// Hero tag matching the tapped card (unique per tab); falls back to a
+  /// per-restaurant tag when opened without a card.
+  final String? heroTag;
 
   @override
   ConsumerState<RestaurantDetailScreen> createState() =>
@@ -57,25 +65,26 @@ class _RestaurantDetailScreenState
     final isFavourite = favourites.contains(restaurant.id);
 
     final List<Widget> menuSlivers = menuAsync.when(
-      loading: () => const [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        ),
-      ],
-      error: (e, _) => [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text('Could not load menu: $e'),
-          ),
-        ),
-      ],
+      loading:
+          () => const [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ),
+          ],
+      error:
+          (e, _) => [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text('Could not load menu: $e'),
+              ),
+            ),
+          ],
       data: (menu) {
-        final visible =
-            _vegOnly ? menu.where((m) => m.isVeg).toList() : menu;
+        final visible = _vegOnly ? menu.where((m) => m.isVeg).toList() : menu;
         if (visible.isEmpty) {
           return [
             SliverToBoxAdapter(
@@ -139,8 +148,8 @@ class _RestaurantDetailScreenState
                     // Goes through the shared helper: if the cart holds
                     // another restaurant's items, the user is asked first.
                     onAdd: () => addToCart(context, ref, item),
-                    onRemove: () =>
-                        ref.read(cartProvider.notifier).remove(item),
+                    onRemove:
+                        () => ref.read(cartProvider.notifier).remove(item),
                   ),
                 );
               }, childCount: grouped[category]!.length),
@@ -169,12 +178,8 @@ class _RestaurantDetailScreenState
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Card(
                     child: ListTile(
-                      leading: CircleAvatar(
-                        child: Text(review.reviewer[0]),
-                      ),
-                      title: Text(
-                        '${review.reviewer} • ★ ${review.rating}',
-                      ),
+                      leading: CircleAvatar(child: Text(review.reviewer[0])),
+                      title: Text('${review.reviewer} • ★ ${review.rating}'),
                       subtitle: Text(review.text),
                     ),
                   ),
@@ -183,9 +188,7 @@ class _RestaurantDetailScreenState
             ),
           );
         }
-        slivers.add(
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
-        );
+        slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 16)));
         return slivers;
       },
     );
@@ -203,8 +206,9 @@ class _RestaurantDetailScreenState
                   color: isFavourite ? AppColors.accentRed : Colors.white,
                 ),
                 onPressed: () {
-                  final notifier =
-                      ref.read(favouriteRestaurantsProvider.notifier);
+                  final notifier = ref.read(
+                    favouriteRestaurantsProvider.notifier,
+                  );
                   final updated = {...favourites};
                   if (isFavourite) {
                     updated.remove(restaurant.id);
@@ -219,14 +223,15 @@ class _RestaurantDetailScreenState
               // Same Hero tag as the card on Home/Search: the photo flies
               // here from the list when the restaurant opens.
               background: Hero(
-                tag: 'restaurant-image-${restaurant.id}',
+                tag: widget.heroTag ?? 'restaurant-image-${restaurant.id}',
                 child: Image.network(
                   restaurant.imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    child: const Icon(Icons.restaurant, size: 64),
-                  ),
+                  errorBuilder:
+                      (_, _, _) => Container(
+                        color: Theme.of(context).colorScheme.primaryContainer,
+                        child: const Icon(Icons.restaurant, size: 64),
+                      ),
                 ),
               ),
             ),
@@ -288,9 +293,7 @@ class _RestaurantDetailScreenState
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primaryContainer,
+                        color: Theme.of(context).colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -346,21 +349,23 @@ class _RestaurantDetailScreenState
           ...menuSlivers,
         ],
       ),
-      bottomNavigationBar: cart.isEmpty
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CartScreen()),
-                  ),
-                  child: Text(
-                    'View Cart • ${formatPrice(ref.read(cartProvider.notifier).total)}',
+      bottomNavigationBar:
+          cart.isEmpty
+              ? null
+              : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FilledButton(
+                    onPressed:
+                        () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const CartScreen()),
+                        ),
+                    child: Text(
+                      'View Cart • ${formatPrice(ref.read(cartProvider.notifier).total)}',
+                    ),
                   ),
                 ),
               ),
-            ),
     );
   }
 }

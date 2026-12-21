@@ -16,8 +16,7 @@ void main() {
     placedAt: DateTime.now(),
   );
 
-  testWidgets('tracking shows a live map with the OSM credit',
-      (tester) async {
+  testWidgets('tracking shows a live map with the OSM credit', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(home: TrackingScreen(order: mockOrder())),
@@ -29,6 +28,10 @@ void main() {
     expect(find.byType(FlutterMap), findsOneWidget);
     expect(find.textContaining('OpenStreetMap'), findsOneWidget);
     expect(find.textContaining('Arriving in'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Rahul • Your delivery partner'),
+      200,
+    );
     expect(find.text('Rahul • Your delivery partner'), findsOneWidget);
   });
 
