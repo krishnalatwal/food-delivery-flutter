@@ -6,13 +6,12 @@ Project 1 of 3 (2 Flutter + 1 Android native).
 Built with **Flutter + Riverpod + Clean Architecture**, using **mock/local
 data only** — no API keys, no Firebase, no Google Maps key needed to run it.
 
-> Screenshots: add yours here after your first run
-> (e.g. `docs/screenshots/home.png`, `docs/screenshots/cart.png`,
-> `docs/screenshots/tracking.png`).
->
-> ![Home](docs/screenshots/home.png)
-> ![Restaurant detail](docs/screenshots/restaurant-detail.png)
-> ![Live tracking](docs/screenshots/tracking.png)
+## Status
+
+Working starter, verified on a Mac on 2026-12-21: `flutter analyze`
+clean and 32/32 tests passing in a fresh clone. All data is mock/local
+(see below) — no real orders, payments or accounts. Screenshots are
+still to be added from a device run.
 
 ## Features
 
@@ -81,7 +80,6 @@ Warm & appetising, Swiggy/Zomato-inspired but cleaner:
 | Data | Mock data in `lib/data/mock_data.dart` (8 restaurants, 34 dishes, reviews) |
 | Money | `intl` for ₹ formatting (`lib/core/utils/formatters.dart`); promo + GST helpers in `lib/core/utils/promo.dart` |
 | Images | Public Unsplash URLs in mock data, with `errorBuilder` fallbacks so the app still looks fine offline |
-| Money | `intl` for ₹ formatting (`lib/core/utils/formatters.dart`) |
 
 ## Folder structure
 
@@ -108,16 +106,25 @@ lib/
     │   └── favourites_provider.dart
     ├── search/search_screen.dart
     ├── cart/
+    │   ├── cart_actions.dart  # Add-to-cart flow incl. restaurant-switch confirm
     │   ├── cart_provider.dart # CartNotifier + lastOrderProvider + order history
     │   └── cart_screen.dart
     ├── checkout/checkout_screen.dart
-    ├── tracking/tracking_screen.dart
+    ├── notifications/notifications_screen.dart
+    ├── tracking/
+    │   ├── delivery_map.dart  # OpenStreetMap + rider marker
+    │   └── tracking_screen.dart
     └── profile/
         ├── profile_screen.dart
         └── info_screen.dart
-test/
+test/                           # 32 tests
 ├── cart_test.dart              # CartNotifier unit tests
-└── menu_test.dart              # Menu data + promo-code / GST tests
+├── cart_rules_test.dart        # Single-restaurant cart, search, address, notifications, optional promo
+├── menu_test.dart              # Menu data + promo-code / GST tests
+├── modern_ui_test.dart         # Dynamic colour, adaptive navigation, hero transition
+├── app_semantics_test.dart     # Full app flow with semantics
+├── detail_semantics_test.dart  # Restaurant detail with semantics
+└── tracking_map_test.dart      # Delivery map / rider progress
 ```
 
 The UI depends on `RestaurantRepository`, not on the mock — swap
@@ -133,7 +140,7 @@ or a physical device.
 cd food-delivery-flutter
 flutter pub get
 flutter analyze        # optional, but recommended — currently: no issues found
-flutter test           # runs test/cart_test.dart + test/menu_test.dart (12 tests)
+flutter test           # 32 tests across the 7 files in test/
 flutter run            # pick your emulator / device
 ```
 
